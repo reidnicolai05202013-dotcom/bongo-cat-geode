@@ -2,6 +2,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
+#include <algorithm>
+#include <vector>
 
 using namespace geode::prelude;
 
@@ -9,11 +11,16 @@ static CCSprite* s_cat = nullptr;
 static CCTexture2D* s_idleTexture = nullptr;
 static CCTexture2D* s_tapTexture = nullptr;
 
+static std::vector<std::pair<PlayerObject*, PlayerButton>> s_heldInputs;
+
 class $modify(BongoCatPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) {
             return false;
         }
+
+        s_heldInputs.clear();
+        s_cat = nullptr;
 
         auto cat = CCSprite::create("idle.png"_spr);
         auto tap = CCSprite::create("tap.png"_spr);
@@ -45,6 +52,7 @@ class $modify(BongoCatPlayLayer, PlayLayer) {
 
     void scheduleIdle() {
         this->unschedule(schedule_selector(BongoCatPlayLayer::resetCat));
+
         this->scheduleOnce(
             schedule_selector(BongoCatPlayLayer::resetCat),
             0.12f
@@ -52,7 +60,7 @@ class $modify(BongoCatPlayLayer, PlayLayer) {
     }
 
     void resetCat(float) {
-        if (s_cat && s_idleTexture) {
+        if (s_heldInputs.empty() && s_cat && s_idleTexture) {
             s_cat->setTexture(s_idleTexture);
         }
     }
@@ -65,6 +73,13 @@ class $modify(BongoCatPlayerObject, PlayerObject) {
         auto pl = PlayLayer::get();
 
         if (pl && (this == pl->m_player1 || this == pl->m_player2)) {
+            auto input = std::make_pair(this, button);
+
+            if (std::find(s_heldInputs.begin(), s_heldInputs.end(), input)
+                == s_heldInputs.end()) {
+                s_heldInputs.push_back(input);
+            }
+
             static_cast<BongoCatPlayLayer*>(pl)->showTap();
         }
 
@@ -77,7 +92,21 @@ class $modify(BongoCatPlayerObject, PlayerObject) {
         auto pl = PlayLayer::get();
 
         if (pl && (this == pl->m_player1 || this == pl->m_player2)) {
-            static_cast<BongoCatPlayLayer*>(pl)->scheduleIdle();
+            auto input = std::make_pair(this, button);
+
+            auto it = std::find(
+                s_heldInputs.begin(),
+                s_heldInputs.end(),
+                input
+            );
+
+            if (it != s_heldInputs.end()) {
+                s_heldInputs.erase(it);
+            }
+
+            if (s_heldInputs.empty()) {
+                static_cast<BongoCatPlayLayer*>(pl)->scheduleIdle();
+            }
         }
 
         return result;
