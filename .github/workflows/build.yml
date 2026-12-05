@@ -23,4 +23,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Bongo-Cat-Android
-          path: ${{ steps.build.outputs.build-output }}
+          path: path: build/*.geode
