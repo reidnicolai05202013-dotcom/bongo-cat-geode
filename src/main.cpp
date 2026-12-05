@@ -8,7 +8,6 @@ using namespace geode::prelude;
 static CCSprite* s_cat = nullptr;
 static CCTexture2D* s_idleTexture = nullptr;
 static CCTexture2D* s_tapTexture = nullptr;
-static float s_tapTimer = 0.f;
 
 class $modify(BongoCatPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
@@ -27,10 +26,8 @@ class $modify(BongoCatPlayLayer, PlayLayer) {
         s_cat = cat;
         s_idleTexture = cat->getTexture();
         s_tapTexture = tap->getTexture();
-        s_tapTimer = 0.f;
 
         auto size = CCDirector::sharedDirector()->getWinSize();
-
         cat->setPosition({size.width - 70.f, 60.f});
         cat->setScale(0.5f);
         this->addChild(cat, 9999);
@@ -38,15 +35,20 @@ class $modify(BongoCatPlayLayer, PlayLayer) {
         return true;
     }
 
-    void update(float dt) {
-        PlayLayer::update(dt);
+    void resetCat(float) {
+        if (s_cat && s_idleTexture) {
+            s_cat->setTexture(s_idleTexture);
+        }
+    }
 
-        if (s_tapTimer > 0.f) {
-            s_tapTimer -= dt;
-
-            if (s_tapTimer <= 0.f && s_cat && s_idleTexture) {
-                s_cat->setTexture(s_idleTexture);
-            }
+    void showTap() {
+        if (s_cat && s_tapTexture) {
+            s_cat->setTexture(s_tapTexture);
+            this->unschedule(schedule_selector(BongoCatPlayLayer::resetCat));
+            this->scheduleOnce(
+                schedule_selector(BongoCatPlayLayer::resetCat),
+                0.12f
+            );
         }
     }
 };
@@ -58,10 +60,7 @@ class $modify(BongoCatPlayerObject, PlayerObject) {
         auto pl = PlayLayer::get();
 
         if (pl && (this == pl->m_player1 || this == pl->m_player2)) {
-            if (s_cat && s_tapTexture) {
-                s_cat->setTexture(s_tapTexture);
-                s_tapTimer = 0.12f;
-            }
+            static_cast<BongoCatPlayLayer*>(pl)->showTap();
         }
 
         return result;
