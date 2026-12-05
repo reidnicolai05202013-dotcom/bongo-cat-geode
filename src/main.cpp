@@ -35,20 +35,25 @@ class $modify(BongoCatPlayLayer, PlayLayer) {
         return true;
     }
 
-    void resetCat(float) {
-        if (s_cat && s_idleTexture) {
-            s_cat->setTexture(s_idleTexture);
+    void showTap() {
+        this->unschedule(schedule_selector(BongoCatPlayLayer::resetCat));
+
+        if (s_cat && s_tapTexture) {
+            s_cat->setTexture(s_tapTexture);
         }
     }
 
-    void showTap() {
-        if (s_cat && s_tapTexture) {
-            s_cat->setTexture(s_tapTexture);
-            this->unschedule(schedule_selector(BongoCatPlayLayer::resetCat));
-            this->scheduleOnce(
-                schedule_selector(BongoCatPlayLayer::resetCat),
-                0.12f
-            );
+    void scheduleIdle() {
+        this->unschedule(schedule_selector(BongoCatPlayLayer::resetCat));
+        this->scheduleOnce(
+            schedule_selector(BongoCatPlayLayer::resetCat),
+            0.12f
+        );
+    }
+
+    void resetCat(float) {
+        if (s_cat && s_idleTexture) {
+            s_cat->setTexture(s_idleTexture);
         }
     }
 };
@@ -61,6 +66,18 @@ class $modify(BongoCatPlayerObject, PlayerObject) {
 
         if (pl && (this == pl->m_player1 || this == pl->m_player2)) {
             static_cast<BongoCatPlayLayer*>(pl)->showTap();
+        }
+
+        return result;
+    }
+
+    bool releaseButton(PlayerButton button) {
+        auto result = PlayerObject::releaseButton(button);
+
+        auto pl = PlayLayer::get();
+
+        if (pl && (this == pl->m_player1 || this == pl->m_player2)) {
+            static_cast<BongoCatPlayLayer*>(pl)->scheduleIdle();
         }
 
         return result;
