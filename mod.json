@@ -1,0 +1,11 @@
+{
+  "geode": "v6.1.0",
+  "gd": {
+    "android": "*"
+  },
+  "id": "reid.bongocat",
+  "name": "Bongo Cat Overlay",
+  "version": "v1.0.0",
+  "developer": "reidnicolai05202013-dotcom",
+  "description": "A Bongo Cat overlay that reacts to screen taps."
+}
