@@ -7,5 +7,11 @@
   "name": "Bongo Cat Overlay",
   "version": "v1.0.0",
   "developer": "reidnicolai05202013-dotcom",
-  "description": "A Bongo Cat overlay that reacts to screen taps."
+  "description": "A Bongo Cat overlay that reacts to screen taps.",
+  "resources": {
+    "sprites": [
+      "resources/idle.png",
+      "resources/tap.png"
+    ]
+  }
 }
