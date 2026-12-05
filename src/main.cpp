@@ -1,45 +1,27 @@
 #include <Geode/Geode.hpp>
+#include <Geode/modify/MenuLayer.hpp>
 
 using namespace geode::prelude;
 
-class BongoCatOverlay : public CCNode {
-protected:
-    CCSprite* m_cat = nullptr;
-
-public:
-    static BongoCatOverlay* create() {
-        auto ret = new BongoCatOverlay();
-
-        if (ret && ret->init()) {
-            ret->autorelease();
-            return ret;
+class $modify(BongoCatMenu, MenuLayer) {
+    bool init() {
+        if (!MenuLayer::init()) {
+            return false;
         }
 
-        CC_SAFE_DELETE(ret);
-        return nullptr;
-    }
+        auto cat = CCSprite::create("idle.png"_spr);
 
-    bool init() {
-        if (!CCNode::init()) return false;
-
-        m_cat = CCSprite::createWithSpriteFrameName(
-            "idle.png"_spr
-        );
-
-        if (!m_cat) {
+        if (!cat) {
             log::error("Could not load idle.png");
             return true;
         }
 
-        auto size = CCDirector::sharedDirector()
-            ->getWinSize();
+        auto size = CCDirector::sharedDirector()->getWinSize();
 
-        m_cat->setPosition(
-            {size.width - 75, 65}
-        );
+        cat->setPosition({size.width - 70.f, 60.f});
+        cat->setScale(0.5f);
 
-        m_cat->setScale(0.5f);
-        this->addChild(m_cat);
+        this->addChild(cat, 9999);
 
         return true;
     }
